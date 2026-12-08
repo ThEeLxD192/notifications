@@ -39,8 +39,8 @@ impl Server {
         expire_timeout: i32,
     ) -> u32 {
         let hint = |names: &[&str]| names.iter().find_map(|n| hints.get(*n));
-        let text = |names: &[&str]| hint(names).and_then(|v| as_str(v)).unwrap_or_default();
-        let flag = |name: &str| hint(&[name]).is_some_and(|v| as_bool(v));
+        let text = |names: &[&str]| hint(names).and_then(as_str).unwrap_or_default();
+        let flag = |name: &str| hint(&[name]).is_some_and(as_bool);
 
         let mut app_icon = strip_file_url(&app_icon);
         if app_icon.is_empty() {
@@ -48,7 +48,7 @@ impl Server {
         }
         // Raw pixels win over a path (the spec's order); saved once the id
         // is known.
-        let raw = hint(&["image-data", "image_data", "icon_data"]).and_then(|v| raw_image(v));
+        let raw = hint(&["image-data", "image_data", "icon_data"]).and_then(raw_image);
         let incoming = Incoming {
             app_name,
             replaces_id,
@@ -57,7 +57,7 @@ impl Server {
             body,
             // Pairs: identifier, then its label.
             actions: actions.chunks(2).filter(|c| c.len() == 2).map(|c| Action { identifier: c[0].clone(), text: c[1].clone() }).collect(),
-            urgency: hint(&["urgency"]).and_then(|v| as_byte(v)).map(Urgency::from_byte),
+            urgency: hint(&["urgency"]).and_then(as_byte).map(Urgency::from_byte),
             image: if raw.is_some() { String::new() } else { strip_file_url(&text(&["image-path", "image_path"])) },
             transient: flag("transient"),
             resident: flag("resident"),
