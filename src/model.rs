@@ -199,9 +199,11 @@ impl Model {
 
     fn entry_from(&self, id: u32, n: &Incoming, previous: Option<&Entry>) -> Entry {
         let urgency = n.urgency.unwrap_or(Urgency::Normal);
+        // In ms; 0 stays until closed. The app's own expire_timeout wins:
+        // 0 is "never" in the spec, -1 leaves it to us (by urgency).
         let timeout = match (urgency, n.expire_timeout) {
             (Urgency::Critical, _) => 0,
-            (_, t) if t > 0 => t as u32,
+            (_, t) if t >= 0 => t as u32,
             _ => urgency.default_timeout(),
         };
         let app_name = strip_markup(&n.app_name);
@@ -410,8 +412,8 @@ mod tests {
         assert_eq!(m.get(low).unwrap().timeout, 5000);
         assert_eq!(m.get(crit).unwrap().timeout, 0);
         assert_eq!(m.get(asked).unwrap().timeout, 1500);
-        // 0 ("never") leaves it to the urgency, like the bar did.
-        assert_eq!(m.get(never).unwrap().timeout, 7000);
+        // 0 is "never" (the spec): it stays until closed.
+        assert_eq!(m.get(never).unwrap().timeout, 0);
     }
 
     #[test]
