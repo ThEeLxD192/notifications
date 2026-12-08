@@ -1,0 +1,21 @@
+# CI: lints (Clippy, warnings are errors), tests and builds notifications
+# on Linux, on every push to main and every pull request, with the
+# shared workflow (github.com/ThEeLxD192/shared-rust-workflows).
+
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ThEeLxD192/shared-rust-workflows/.github/workflows/rust-build.yml@v1
+    with:
+      binaries: notifctl
+      siblings: egui-theme egui-wayland

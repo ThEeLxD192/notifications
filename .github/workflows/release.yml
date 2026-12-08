@@ -1,0 +1,31 @@
+# Publishes a release: Actions → Publish Release → Run workflow, and choose
+# patch (0.1.0 → 0.1.1), minor (→ 0.2.0) or major (→ 1.0.0).
+#
+# The shared workflow (github.com/ThEeLxD192/shared-rust-workflows) raises
+# the version, builds and tests it, then pushes the "chore(release): vX.Y.Z"
+# commit with its tag and publishes notifctl-x86_64-linux and SHA256SUMS.
+
+name: Publish Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_type:
+        description: "Release version type (SemVer)"
+        required: true
+        default: patch
+        type: choice
+        options: [patch, minor, major]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: ThEeLxD192/shared-rust-workflows/.github/workflows/rust-release.yml@v1
+    with:
+      release_type: ${{ inputs.release_type }}
+      binaries: notifctl
+      siblings: egui-theme egui-wayland
+    permissions:
+      contents: write
