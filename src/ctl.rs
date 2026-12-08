@@ -25,7 +25,8 @@ pub const USAGE: &str = "usage: notifctl daemon [--headless]      run the notifi
        notifctl remove <id>                remove one from the history
        notifctl hide <id>                  hide its toast
        notifctl invoke <id> <action>       run an action (\"default\" = click)
-       notifctl --snapshot <file.png>      draw sample toasts off screen";
+       notifctl --snapshot <file.png>      draw sample toasts off screen
+       notifctl --version                  print the version";
 
 fn socket_path() -> PathBuf {
     if let Some(path) = std::env::var_os("NOTIFCTL_SOCKET") {

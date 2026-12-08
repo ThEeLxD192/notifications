@@ -48,6 +48,7 @@ fn main() {
             }
         }
         [] | ["-h" | "--help"] => println!("{}", ctl::USAGE),
+        ["-V" | "--version"] => println!("notifctl {}", env!("CARGO_PKG_VERSION")),
         _ => match ctl::send(&args) {
             Ok(reply) if reply == "ok" => {}
             Ok(reply) => {
