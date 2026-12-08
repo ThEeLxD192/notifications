@@ -110,10 +110,13 @@ fn daemon(headless: bool) {
 
     loop {
         let wait = view.next_wakeup(Instant::now()).unwrap_or(Duration::from_secs(3600));
-        let events = match rx.recv_timeout(wait) {
-            Ok(LoopEvent::Wayland(token)) => app.dispatch_pending(token),
-            Ok(LoopEvent::Changed) => Vec::new(),
-            Err(std::sync::mpsc::RecvTimeoutError::Timeout) => Vec::new(),
+        // A change or a timer asks for a frame; Wayland events never do:
+        // drawing makes the compositor send events back (buffer release,
+        // frame done), and a frame for each would loop at the refresh rate.
+        let (events, tick) = match rx.recv_timeout(wait) {
+            Ok(LoopEvent::Wayland(token)) => (app.dispatch_pending(token), false),
+            Ok(LoopEvent::Changed) => (Vec::new(), true),
+            Err(std::sync::mpsc::RecvTimeoutError::Timeout) => (Vec::new(), true),
             Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => break,
         };
         if app.is_disconnected() {
@@ -148,7 +151,7 @@ fn daemon(headless: bool) {
         s.handle_events(&mut app, &events, &mut |ui| view.ui(ui, Some(&shared)));
         // A change or a timer: a new frame (Wayland events draw their own,
         // and egui asks for more while animating).
-        if configured && events.is_empty() {
+        if configured && tick {
             s.request_frame();
         }
 

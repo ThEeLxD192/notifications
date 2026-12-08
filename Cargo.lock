@@ -534,10 +534,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "egui-theme"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "serde_json",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "egui-wayland"
 version = "0.1.0"
 dependencies = [
  "egui",
+ "egui-theme",
  "egui-wgpu",
  "image",
  "log",
@@ -545,11 +555,11 @@ dependencies = [
  "raw-window-handle",
  "resvg",
  "rustix",
- "serde_json",
  "smithay-client-toolkit",
  "wayland-backend",
  "wayland-client",
  "wayland-protocols",
+ "wayland-protocols-hyprland",
 ]
 
 [[package]]
@@ -2412,6 +2422,20 @@ dependencies = [
  "wayland-backend",
  "wayland-client",
  "wayland-protocols",
+ "wayland-scanner",
+]
+
+[[package]]
+name = "wayland-protocols-hyprland"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "398431fac4608bdae919e5c21a1f53af76deb9fcafdf682912a506ecc945582f"
+dependencies = [
+ "bitflags 2.13.2",
+ "wayland-backend",
+ "wayland-client",
+ "wayland-protocols",
+ "wayland-protocols-wlr",
  "wayland-scanner",
 ]
 
