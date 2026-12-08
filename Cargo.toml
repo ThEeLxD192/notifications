@@ -1,6 +1,6 @@
 [package]
 name = "notifications"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 description = "Notification daemon for Hyprland (org.freedesktop.Notifications): toasts drawn with egui on a layer-shell surface, history for the bar"
 license = "MIT"
