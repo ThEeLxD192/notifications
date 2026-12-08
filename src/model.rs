@@ -136,16 +136,22 @@ pub struct Model {
 }
 
 /// Bodies and names may carry markup (<b>, <a>, entities); shown as text.
+/// Only what looks like a tag goes: `<` then a letter, `/` or `!`, closed
+/// by `>`. This server does not offer body-markup, so most apps send plain
+/// text, where "<3" or "a < b" are words to keep.
 pub fn strip_markup(value: &str) -> String {
+    let chars: Vec<char> = value.chars().collect();
     let mut out = String::with_capacity(value.len());
-    let mut in_tag = false;
-    for c in value.chars() {
-        match c {
-            '<' => in_tag = true,
-            '>' if in_tag => in_tag = false,
-            c if !in_tag => out.push(c),
-            _ => {}
+    let mut i = 0;
+    while i < chars.len() {
+        let c = chars[i];
+        let starts_tag = c == '<' && chars.get(i + 1).is_some_and(|n| n.is_ascii_alphabetic() || *n == '/' || *n == '!');
+        if starts_tag && let Some(end) = chars[i..].iter().position(|&x| x == '>') {
+            i += end + 1;
+            continue;
         }
+        out.push(c);
+        i += 1;
     }
     out.replace("&lt;", "<")
         .replace("&gt;", ">")
@@ -527,6 +533,13 @@ mod tests {
     #[test]
     fn markup_is_dropped() {
         assert_eq!(strip_markup("<b>Hi</b> &amp; <a href=\"x\">bye</a> &lt;3"), "Hi & bye <3");
+        // Plain text keeps its < and >.
+        assert_eq!(strip_markup("love you <3"), "love you <3");
+        assert_eq!(strip_markup("x < 5 and y > 3"), "x < 5 and y > 3");
+        assert_eq!(strip_markup("if (a<b) return"), "if (a<b) return");
+        assert_eq!(strip_markup("a <b>bold</b> and <i>it</i>"), "a bold and it");
+        // An unclosed tag-like start is text too.
+        assert_eq!(strip_markup("see <here"), "see <here");
     }
 
     #[test]
