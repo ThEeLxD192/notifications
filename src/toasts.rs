@@ -1,6 +1,5 @@
 //! The toasts: cards at the top right of the focused monitor, newest on
-//! top, drawn like the bar's former ones (widgets/notifications in the
-//! Quickshell config).
+//! top, in the bar's style (github.com/ThEeLxD192/bar).
 //!
 //! - Each hides after its timeout; the pointer on any toast holds them all,
 //!   so the one being read does not move.

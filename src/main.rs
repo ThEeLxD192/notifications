@@ -1,5 +1,5 @@
-//! Notification daemon for Hyprland, apart from the Quickshell bar (like
-//! dunst was): it owns org.freedesktop.Notifications, shows the toasts with
+//! Notification daemon for Hyprland, apart from the bar (like dunst
+//! was): it owns org.freedesktop.Notifications, shows the toasts with
 //! egui on a layer-shell surface, and keeps the history in
 //! `$XDG_STATE_HOME/notifications/state.json`, which the bar reads for its
 //! bell, unread count and history popup. The bar acts through `notifctl`.

@@ -1,18 +1,19 @@
 # notifications
 
-Notification daemon for Hyprland, apart from the Quickshell bar (like dunst
-was). It owns `org.freedesktop.Notifications`, draws the toasts with egui on a
+Notification daemon for Hyprland, apart from the
+[bar](https://github.com/ThEeLxD192/bar) (like dunst was). It owns `org.freedesktop.Notifications`, draws the toasts with egui on a
 layer-shell surface (shared engine: `../egui-wayland`), and keeps the history.
 
 - Toasts top right of the focused monitor, under the bar; low 5 s, normal 7 s
-  (or what the app asks), critical until closed. The pointer on a toast holds
+  (or what the app asks; 0 is until closed), critical until closed. At most
+  five at once. The pointer on a toast holds
   them all. Left click: default action (or hide); middle: first other action;
   right or ×: hide. Hidden toasts stay in the history with their actions.
 - Do not disturb: only critical toasts (alarms) show; the rest still go to the
   history.
 - State: `$XDG_STATE_HOME/notifications/state.json` (history, DND, unread);
   images sent as raw data are saved as PNG in `images/` beside it. The bar
-  (`~/.config/quickshell/services/NotificationCenter.qml`) watches the file.
+  watches the file for its notification center.
 
 ## Commands
 
@@ -25,9 +26,16 @@ layer-shell surface (shared engine: `../egui-wayland`), and keeps the history.
 
 ## Install
 
+It uses [egui-wayland](https://github.com/ThEeLxD192/egui-wayland) by path:
+clone it next to this folder.
+
     cargo build --release
     install -Dm755 target/release/notifctl ~/.local/bin/notifctl
-    systemctl --user restart notifications.service
+    install -m644 extra/notifications.service ~/.config/systemd/user/
+    systemctl --user enable --now notifications.service
+
+The service is D-Bus typed and restarts on a crash. Stop any other
+notification daemon first (for dunst: `systemctl --user mask dunst.service`).
 
 Units: `~/.config/systemd/user/notifications.service` (Type=dbus) and
 `~/.local/share/dbus-1/services/org.freedesktop.Notifications.service`
